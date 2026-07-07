@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Live Earth View</title>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.121/Build/Cesium/Widgets/widgets.css" rel="stylesheet" />
+  <style>
+    html, body, #cesiumContainer { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: Arial, sans-serif; }
+    .panel {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 1000;
+      background: rgba(12, 18, 32, 0.88);
+      color: #f3f5f8;
+      padding: 12px 14px;
+      border-radius: 8px;
+      min-width: 320px;
+      max-width: 420px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .sidebar {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      bottom: 12px;
+      width: 360px;
+      z-index: 1000;
+      background: rgba(12, 18, 32, 0.92);
+      color: #f3f5f8;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      font-weight: 700;
+    }
+    .sidebar-section {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+    .entity-list {
+      flex: 1;
+      overflow: auto;
+      padding: 10px 8px;
+    }
+    .entity-item {
+      padding: 8px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.04);
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .entity-item:hover { border-color: rgba(255,255,255,0.25); }
+    .entity-item.active { border-color: #42a5f5; background: rgba(66,165,245,0.18); }
+    .entity-title { font-weight: 600; font-size: 13px; }
+    .entity-sub { opacity: 0.85; font-size: 12px; }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .detail-key { opacity: 0.8; }
+    .detail-val { word-break: break-word; }
+    .row { display: flex; justify-content: space-between; margin: 4px 0; }
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+    .footer { margin-top: 8px; opacity: 0.9; }
+    .warn { color: #ffd166; }
+    .quick-links { margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap; }
+    .quick-links a { color: #7cc4ff; text-decoration: none; }
+    .quick-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+  <div class="panel">
+    <div><strong>Foundry Live Earth View</strong></div>
+    <div class="row"><span>Total mapped points</span><span id="totalPoints">0</span></div>
+    <div class="row"><span>Aviation</span><span id="countAviation">0/0</span></div>
+    <div class="row"><span>Maritime</span><span id="countMaritime">0/0</span></div>
+    <div class="row"><span>Events</span><span id="countEvents">0/0</span></div>
+    <div class="row"><span>War/Conflict</span><span id="countWar">0/0</span></div>
+    <div class="row"><span>Satellites</span><span id="countSatellites">0/0</span></div>
+    <div class="legend">
+      <span><span class="dot" style="background:#42a5f5"></span>Aviation</span>
+      <span><span class="dot" style="background:#26c281"></span>Maritime</span>
+      <span><span class="dot" style="background:#ff5252"></span>Events</span>
+      <span><span class="dot" style="background:#ff9800"></span>War</span>
+      <span><span class="dot" style="background:#d4a5ff"></span>Satellites</span>
+    </div>
+    <div class="footer">Refresh interval: 120s (CelesTrak-safe)</div>
+    <div class="footer">Last update: <span id="lastUpdate">-</span></div>
+    <div id="errors" class="footer warn"></div>
+    <div class="quick-links">
+      <a href="/api/v1/live/platform-dashboard" target="_blank">Platform Dashboard</a>
+      <a href="/api/v1/live/platform-status" target="_blank">Platform Status JSON</a>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-header">Object Explorer</div>
+    <div class="sidebar-section">
+      <div>Source filters</div>
+      <div class="filters">
+        <label><input type="checkbox" id="flt_aviation" checked /> Aviation</label>
+        <label><input type="checkbox" id="flt_maritime" checked /> Maritime</label>
+        <label><input type="checkbox" id="flt_events" checked /> Events</label>
+        <label><input type="checkbox" id="flt_war" checked /> War/Conflict</label>
+        <label><input type="checkbox" id="flt_satellites" checked /> Satellites</label>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div><strong>Ontology Activity</strong></div>
+      <div class="detail-grid" style="margin-top:8px;">
+        <div class="detail-key">Using ontology</div><div class="detail-val" id="ontoUsing">yes</div>
+        <div class="detail-key">Active classes</div><div class="detail-val" id="ontoClasses">0</div>
+        <div class="detail-key">Properties</div><div class="detail-val" id="ontoProps">0</div>
+        <div class="detail-key">Auto changes</div><div class="detail-val" id="ontoAutoChanges">0</div>
+        <div class="detail-key">Manual changes</div><div class="detail-val" id="ontoManualChanges">0</div>
+        <div class="detail-key">Rolled back</div><div class="detail-val" id="ontoRolledBack">0</div>
+      </div>
+      <div id="ontoRecent" style="margin-top:8px; font-size:12px; opacity:0.9;"></div>
+    </div>
+    <div class="sidebar-section">
+      <div><strong>Selected Object</strong></div>
+      <div id="selectedDetails" class="detail-grid" style="margin-top:8px;">
+        <div class="detail-key">Status</div><div class="detail-val">Click any point or list item</div>
+      </div>
+    </div>
+    <div class="entity-list" id="entityList"></div>
+  </div>
+
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.121/Build/Cesium/Cesium.js"></script>
+  <script>
+    const REFRESH_MS = 120000;
+    const WS_PUSH_INTERVAL = 5;
+    const ENTITY_LIMIT = 300;
+
+    const sourceStyles = {
+      aviation: { color: Cesium.Color.fromCssColorString('#42a5f5'), pixelSize: 7 },
+      maritime: { color: Cesium.Color.fromCssColorString('#26c281'), pixelSize: 7 },
+      events: { color: Cesium.Color.fromCssColorString('#ff5252'), pixelSize: 9 },
+      war: { color: Cesium.Color.fromCssColorString('#ff9800'), pixelSize: 9 },
+      satellites: { color: Cesium.Color.fromCssColorString('#d4a5ff'), pixelSize: 8 },
+    };
+
+    const sourceLabel = {
+      aviation: 'Aviation',
+      maritime: 'Maritime',
+      events: 'Event',
+      war: 'War/Conflict',
+      satellites: 'Satellite',
+    };
+
+    let allPoints = [];
+    let activeEntityId = null;
+    let ws = null;
+    let wsConnected = false;
+    let fallbackTimer = null;
+
+    const viewer = new Cesium.Viewer('cesiumContainer', {
+      animation: false,
+      timeline: false,
+      baseLayerPicker: false,
+      geocoder: false,
+      sceneModePicker: true,
+      navigationHelpButton: false,
+      homeButton: true,
+      infoBox: true,
+      selectionIndicator: true,
+      imageryProvider: false,
+    });
+
+    viewer.scene.globe.enableLighting = true;
+    viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#0b1020');
+    viewer.clock.shouldAnimate = true;
+
+    function configureImagery() {
+      const providers = [
+        () => new Cesium.UrlTemplateImageryProvider({
+          url: 'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          credit: 'Esri World Imagery',
+          maximumLevel: 17,
+        }),
+        () => new Cesium.UrlTemplateImageryProvider({
+          url: 'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',
+          credit: '© OpenStreetMap contributors © CARTO',
+          maximumLevel: 17,
+        }),
+      ];
+
+      let providerIndex = 0;
+      let activeLayer = null;
+      let tileErrorCount = 0;
+
+      function installFallbackSingleTile() {
+        try {
+          viewer.imageryLayers.removeAll();
+          viewer.imageryLayers.addImageryProvider(
+            new Cesium.SingleTileImageryProvider({
+              url: 'https://upload.wikimedia.org/wikipedia/commons/8/80/Equirectangular-projection.jpg',
+              rectangle: Cesium.Rectangle.fromDegrees(-180, -90, 180, 90),
+              credit: 'Wikimedia world texture',
+            })
+          );
+          setText('errors', 'Using fallback basemap due to tile provider limits.');
+        } catch (e) {
+          setText('errors', 'Basemap providers unavailable; check network access.');
+        }
+      }
+
+      function switchToNextProvider() {
+        if (providerIndex >= providers.length) {
+          installFallbackSingleTile();
+          return;
+        }
+
+        try {
+          const provider = providers[providerIndex++]();
+          viewer.imageryLayers.removeAll();
+          activeLayer = viewer.imageryLayers.addImageryProvider(provider);
+          tileErrorCount = 0;
+
+          provider.errorEvent.addEventListener(() => {
+            tileErrorCount += 1;
+            if (tileErrorCount >= 8) {
+              switchToNextProvider();
+            }
+          });
+        } catch (e) {
+          switchToNextProvider();
+        }
+      }
+
+      switchToNextProvider();
+    }
+
+    configureImagery();
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = String(value);
+    }
+
+    function resetEntities() {
+      viewer.entities.removeAll();
+    }
+
+    function getActiveFilters() {
+      return {
+        aviation: document.getElementById('flt_aviation').checked,
+        maritime: document.getElementById('flt_maritime').checked,
+        events: document.getElementById('flt_events').checked,
+        war: document.getElementById('flt_war').checked,
+        satellites: document.getElementById('flt_satellites').checked,
+      };
+    }
+
+    function toEntityId(p) {
+      return `${p.source}:${p.entity_id || p.label || `${p.latitude},${p.longitude}`}`;
+    }
+
+    function dedupePoints(points) {
+      const map = new Map();
+      points.forEach((p) => {
+        const id = toEntityId(p);
+        map.set(id, p);
+      });
+      return Array.from(map.values());
+    }
+
+    function updateSelectedDetails(p) {
+      const box = document.getElementById('selectedDetails');
+      if (!p) {
+        box.innerHTML = '<div class="detail-key">Status</div><div class="detail-val">Click any point or list item</div>';
+        return;
+      }
+      box.innerHTML = `
+        <div class="detail-key">Source</div><div class="detail-val">${sourceLabel[p.source] || p.source}</div>
+        <div class="detail-key">Label</div><div class="detail-val">${p.label || '-'}</div>
+        <div class="detail-key">Entity ID</div><div class="detail-val">${p.entity_id || '-'}</div>
+        <div class="detail-key">Latitude</div><div class="detail-val">${p.latitude}</div>
+        <div class="detail-key">Longitude</div><div class="detail-val">${p.longitude}</div>
+        <div class="detail-key">Altitude (m)</div><div class="detail-val">${p.altitude_m ?? 0}</div>
+      `;
+    }
+
+    function renderList(points) {
+      const list = document.getElementById('entityList');
+      list.innerHTML = '';
+
+      points.slice(0, ENTITY_LIMIT).forEach((p) => {
+        const id = toEntityId(p);
+        const item = document.createElement('div');
+        item.className = `entity-item${activeEntityId === id ? ' active' : ''}`;
+        item.dataset.entityId = id;
+        item.innerHTML = `
+          <div class="entity-title">${p.label || p.entity_id || 'Unknown'}</div>
+          <div class="entity-sub">${sourceLabel[p.source] || p.source} • ${p.latitude.toFixed(3)}, ${p.longitude.toFixed(3)}</div>
+        `;
+        item.addEventListener('click', () => {
+          activeEntityId = id;
+          updateSelectedDetails(p);
+          viewer.flyTo(viewer.entities.getById(id), { duration: 0.8 }).catch(() => {});
+          renderList(points);
+        });
+        list.appendChild(item);
+      });
+    }
+
+    function renderScene() {
+      const filters = getActiveFilters();
+      const filtered = dedupePoints(allPoints.filter((p) => !!filters[p.source]));
+
+      resetEntities();
+      filtered.forEach((p) => addPoint(p));
+      renderList(filtered);
+    }
+
+    function addPoint(p) {
+      const style = sourceStyles[p.source] || sourceStyles.events;
+      const altitude = (typeof p.altitude_m === 'number' && !isNaN(p.altitude_m)) ? p.altitude_m : 0;
+      const entityId = toEntityId(p);
+      const existing = viewer.entities.getById(entityId);
+      if (existing) {
+        viewer.entities.remove(existing);
+      }
+      viewer.entities.add({
+        id: entityId,
+        position: Cesium.Cartesian3.fromDegrees(p.longitude, p.latitude, altitude),
+        point: {
+          pixelSize: style.pixelSize,
+          color: style.color,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 1,
+          heightReference: altitude > 0 ? Cesium.HeightReference.NONE : Cesium.HeightReference.CLAMP_TO_GROUND,
+        },
+        name: p.label || p.entity_id || p.source,
+        description: `<b>Source:</b> ${p.source}<br/><b>ID:</b> ${p.entity_id || '-'}<br/><b>Lat:</b> ${p.latitude}<br/><b>Lon:</b> ${p.longitude}<br/><b>Altitude(m):</b> ${p.altitude_m ?? 0}`,
+        properties: {
+          source: p.source,
+          entity_id: p.entity_id || null,
+          label: p.label || null,
+          latitude: p.latitude,
+          longitude: p.longitude,
+          altitude_m: p.altitude_m ?? 0,
+        },
+      });
+    }
+
+    async function refreshData() {
+      try {
+        const res = await fetch('/api/v1/live/aggregate?limit_per_source=80&include_errors=true', { cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        applyData(data, 'poll');
+      } catch (err) {
+        setText('errors', `Refresh failed: ${err}`);
+      }
+    }
+
+    function applyData(data, mode = 'ws') {
+      allPoints = data.points || [];
+      renderScene();
+
+      setText('totalPoints', data.total_points || 0);
+      const aviationMapped = data.by_source?.aviation?.mapped_points || 0;
+      const aviationTotal = data.by_source?.aviation?.normalized_count || 0;
+      const maritimeMapped = data.by_source?.maritime?.mapped_points || 0;
+      const maritimeTotal = data.by_source?.maritime?.normalized_count || 0;
+      const eventsMapped = data.by_source?.events?.mapped_points || 0;
+      const eventsTotal = data.by_source?.events?.normalized_count || 0;
+      const warMapped = data.by_source?.war?.mapped_points || 0;
+      const warTotal = data.by_source?.war?.normalized_count || 0;
+      const satellitesMapped = data.by_source?.satellites?.mapped_points || 0;
+      const satellitesTotal = data.by_source?.satellites?.normalized_count || 0;
+
+      setText('countAviation', `${aviationMapped}/${aviationTotal}`);
+      setText('countMaritime', `${maritimeMapped}/${maritimeTotal}`);
+      setText('countEvents', `${eventsMapped}/${eventsTotal}`);
+      setText('countWar', `${warMapped}/${warTotal}`);
+      setText('countSatellites', `${satellitesMapped}/${satellitesTotal}`);
+
+      const stamp = new Date().toLocaleString();
+      const transport = mode === 'ws' ? 'WebSocket' : 'Polling';
+      setText('lastUpdate', `${stamp} (${transport})`);
+
+      const hints = [];
+      if (satellitesTotal > 0 && satellitesMapped === 0) {
+        hints.push('satellites: orbital data received but no mapped coordinates.');
+      }
+      const errText = [...(data.errors || []).map(e => `${e.source}: ${e.error}`), ...hints].join(' | ');
+      setText('errors', errText || '');
+    }
+
+    async function refreshOntologyStatus() {
+      try {
+        const res = await fetch('/api/v1/live/ontology-status?limit_events=6', { cache: 'no-store' });
+        if (!res.ok) {
+          return;
+        }
+        const data = await res.json();
+        setText('ontoUsing', data.using_ontology ? 'yes' : 'no');
+        setText('ontoClasses', data.active_class_count || 0);
+        setText('ontoProps', data.property_count || 0);
+
+        const metrics = data.change_metrics || {};
+        setText('ontoAutoChanges', metrics.auto_changes || 0);
+        setText('ontoManualChanges', metrics.manual_changes || 0);
+        setText('ontoRolledBack', metrics.rolled_back_changes || 0);
+
+        const recent = (data.recent_changes || []).slice(0, 6);
+        const html = recent.length
+          ? recent.map((ev) => `<div>• ${ev.timestamp}: <b>${ev.event_type}</b> (${ev.severity}) [${ev.triggered_by || 'unknown'}]</div>`).join('')
+          : '<div>• No recent ontology changes</div>';
+        const el = document.getElementById('ontoRecent');
+        if (el) el.innerHTML = html;
+      } catch (e) {
+      }
+    }
+
+    function startFallbackPolling() {
+      if (fallbackTimer) return;
+      fallbackTimer = setInterval(() => {
+        if (!wsConnected) {
+          refreshData();
+        }
+      }, REFRESH_MS);
+    }
+
+    function connectWebSocket() {
+      const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+      const streamUrl = `${protocol}://${window.location.host}/api/v1/live/stream?limit_per_source=80&include_errors=true&push_interval=${WS_PUSH_INTERVAL}`;
+
+      try {
+        ws = new WebSocket(streamUrl);
+      } catch (err) {
+        wsConnected = false;
+        setText('errors', `WebSocket init failed: ${err}`);
+        startFallbackPolling();
+        return;
+      }
+
+      ws.onopen = () => {
+        wsConnected = true;
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          applyData(data, 'ws');
+        } catch (err) {
+          setText('errors', `WebSocket update error: ${err}`);
+        }
+      };
+
+      ws.onerror = () => {
+        wsConnected = false;
+      };
+
+      ws.onclose = () => {
+        wsConnected = false;
+        startFallbackPolling();
+        setTimeout(connectWebSocket, 3000);
+      };
+    }
+
+    viewer.selectedEntityChanged.addEventListener((entity) => {
+      if (!entity || !entity.properties) {
+        return;
+      }
+      const p = {
+        source: entity.properties.source?.getValue?.() || 'unknown',
+        entity_id: entity.properties.entity_id?.getValue?.() || null,
+        label: entity.properties.label?.getValue?.() || null,
+        latitude: Number(entity.properties.latitude?.getValue?.() || 0),
+        longitude: Number(entity.properties.longitude?.getValue?.() || 0),
+        altitude_m: Number(entity.properties.altitude_m?.getValue?.() || 0),
+      };
+      activeEntityId = entity.id;
+      updateSelectedDetails(p);
+      renderList(allPoints.filter((pt) => getActiveFilters()[pt.source]));
+    });
+
+    ['flt_aviation', 'flt_maritime', 'flt_events', 'flt_war', 'flt_satellites'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', () => {
+        renderScene();
+      });
+    });
+
+    refreshData();
+    refreshOntologyStatus();
+    connectWebSocket();
+    startFallbackPolling();
+    setInterval(refreshOntologyStatus, 15000);
+  </script>
+</body>
+</html>

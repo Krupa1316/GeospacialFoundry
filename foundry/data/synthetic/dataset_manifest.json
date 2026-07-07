@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "seed": 42,
+  "generated_utc": "2026-04-30T09:11:23.202569+00:00",
+  "total_events": 190,
+  "scenario_count": 12,
+  "decision_distribution": {
+    "extend_existing": 65,
+    "quarantine": 60,
+    "create_new": 65
+  },
+  "content_hash_sha256": "82d2f9e2f264df494e518a01aaeea52448d18c0907b74b68c49e16b127cc68c1"
+}

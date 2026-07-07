@@ -1,0 +1,104 @@
+services:
+
+  memgraph:
+    image: memgraph/memgraph:latest
+    ports:
+      - "7688:7687"
+      - "7445:7444"
+    volumes:
+      - memgraph_data:/var/lib/memgraph
+    environment:
+      - MEMGRAPH_USER=memgraph
+      - MEMGRAPH_PASSWORD=foundry
+
+  timescaledb:
+    image: timescale/timescaledb-ha:pg16
+    ports:
+      - "5434:5432"
+    environment:
+      - POSTGRES_USER=foundry
+      - POSTGRES_PASSWORD=foundry
+      - POSTGRES_DB=foundry
+    volumes:
+      - timescale_data:/home/postgres/pgdata/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6335:6333"
+      - "6336:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    command: redis-server --requirepass foundry
+
+  minio:
+    image: minio/minio:latest
+    ports:
+      - "9002:9000"
+      - "9003:9001"
+    environment:
+      - MINIO_ROOT_USER=foundry
+      - MINIO_ROOT_PASSWORD=foundry123
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+
+  # ── Reproducibility init service ──────────────────────────────────────────
+  # Runs once after all services are healthy: seeds ontology, generates
+  # synthetic dataset, and validates the environment. Exits 0 on success.
+  # Use:  docker compose up --abort-on-container-exit foundry-init
+  foundry-init:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    environment:
+      - MEMGRAPH_HOST=memgraph
+      - MEMGRAPH_PORT=7687
+      - MEMGRAPH_USER=memgraph
+      - MEMGRAPH_PASSWORD=foundry
+      - TIMESCALE_HOST=timescaledb
+      - TIMESCALE_PORT=5432
+      - TIMESCALE_USER=foundry
+      - TIMESCALE_PASSWORD=foundry
+      - TIMESCALE_DB=foundry
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=foundry
+      - MINIO_HOST=minio
+      - MINIO_PORT=9000
+      - MINIO_ACCESS_KEY=foundry
+      - MINIO_SECRET_KEY=foundry123
+    depends_on:
+      - memgraph
+      - timescaledb
+      - qdrant
+      - redis
+      - minio
+    command: >
+      bash -c "
+        pip install -q -r requirements.txt &&
+        echo '[INIT] Waiting for services to be ready...' &&
+        sleep 15 &&
+        echo '[INIT] Running health check...' &&
+        python scripts/health_check.py &&
+        echo '[INIT] Seeding ontology...' &&
+        python scripts/seed_ontology.py &&
+        echo '[INIT] Generating synthetic dataset...' &&
+        python scripts/generate_synthetic_dataset.py &&
+        echo '[INIT] All init steps complete. Environment is paper-ready.'
+      "
+    restart: "no"
+
+volumes:
+  memgraph_data:
+  timescale_data:
+  qdrant_data:
+  minio_data:

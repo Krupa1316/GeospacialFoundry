@@ -1,0 +1,26 @@
+{
+  "generated_utc": "2026-04-30T09:02:52.788766+00:00",
+  "source": "synthetic_offline",
+  "total_events": 190,
+  "decision_distribution": {
+    "extend_existing": 65,
+    "quarantine": 60,
+    "create_new": 65
+  },
+  "drift_type_distribution": {
+    "none": 50,
+    "schema_extension": 15,
+    "type_conflict": 25,
+    "insufficient_discrimination": 15,
+    "partial_overlap": 10,
+    "new_source_domain": 65,
+    "noisy_low_confidence": 10
+  },
+  "type_conflict_events": 25,
+  "type_conflict_rate": 0.1316,
+  "avg_fingerprint_confidence": 0.8145,
+  "simulated_rollback_rate": 0.3158,
+  "quarantine_count": 60,
+  "quarantine_potential_escape_rate": 0.5833,
+  "note": "Offline estimates from synthetic dataset - run with live DB for actual rates"
+}

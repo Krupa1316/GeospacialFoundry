@@ -1,0 +1,110 @@
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Self-Evolving Ontology Engine — 5 service stack
+# All 6 storage layers from the architecture diagram.
+# RAM footprint at Stage 0: ~800 MB total.
+# Usage:  docker compose up -d
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Layer 1: Graph DB — Memgraph ──────────────────────────────────────────
+  memgraph:
+    image: memgraph/memgraph-platform:latest
+    container_name: ontology_memgraph
+    ports:
+      - "7687:7687"   # Bolt (Python driver)
+      - "7444:7444"   # Monitoring / web console
+      - "3000:3000"   # Memgraph Lab UI
+    environment:
+      MEMGRAPH_USER: memgraph
+      MEMGRAPH_PASSWORD: ontology
+    volumes:
+      - memgraph_data:/var/lib/memgraph
+      - memgraph_log:/var/log/memgraph
+    healthcheck:
+      test: ["CMD", "echo", "RETURN 1;", "|", "mgconsole", "--username=memgraph", "--password=ontology"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Layer 2+3: Time Series + Relational — TimescaleDB (includes PG 16 + PostGIS) ──
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: ontology_timescaledb
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: ontology
+      POSTGRES_PASSWORD: ontology
+      POSTGRES_DB: ontology
+    volumes:
+      - timescale_data:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ontology -d ontology"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Layer 4: Vector DB — Qdrant ───────────────────────────────────────────
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: ontology_qdrant
+    ports:
+      - "6333:6333"   # HTTP REST
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:6333/readyz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Layer 5: Cache + Pipeline Queue — Redis 7 + Streams ──────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: ontology_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --save 60 1 --loglevel warning
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Layer 6: Rescue Bucket — MinIO (self-hosted S3) ──────────────────────
+  minio:
+    image: minio/minio:latest
+    container_name: ontology_minio
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # Web console  (admin / ontology123)
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: ontology123
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9000/minio/health/live || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+# ─────────────────────────────────────────────────────────────────────────────
+volumes:
+  memgraph_data:
+  memgraph_log:
+  timescale_data:
+  qdrant_data:
+  redis_data:
+  minio_data:

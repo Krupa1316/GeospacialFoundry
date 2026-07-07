@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry Platform Dashboard</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1020;
+      color: #f3f5f8;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .muted { opacity: 0.85; font-size: 13px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: rgba(21, 30, 56, 0.92);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .ok { color: #26c281; }
+    .error { color: #ff6b6b; }
+    .row { display: flex; justify-content: space-between; margin: 4px 0; font-size: 13px; }
+    .links { margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap; }
+    a { color: #7cc4ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .section { margin-top: 14px; }
+    .source-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: rgba(21, 30, 56, 0.92);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .source-table th, .source-table td {
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 8px;
+      text-align: left;
+    }
+    .source-table th { background: rgba(255,255,255,0.05); }
+    .errors {
+      margin-top: 8px;
+      background: rgba(255, 107, 107, 0.08);
+      border: 1px solid rgba(255, 107, 107, 0.25);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h2 style="margin: 0;">Foundry Platform Dashboard</h2>
+        <div class="muted">Storage health, ontology metrics, and live-source status</div>
+      </div>
+      <div class="muted">Last update: <span id="lastUpdate">-</span></div>
+    </div>
+
+    <div class="grid" id="serviceCards"></div>
+
+    <div class="section">
+      <div class="title">
+        <span>Ontology Evolution Metrics</span>
+      </div>
+      <div class="grid" id="evolutionCards"></div>
+      <div class="card" style="margin-top: 10px;">
+        <div class="title"><span>Recent Automatic Changes</span></div>
+        <div id="autoRecent" class="muted">No automatic changes yet.</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="title">
+        <span>Live Sources</span>
+        <span>Total mapped points: <span id="totalPoints">0</span></span>
+      </div>
+      <table class="source-table">
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Mapped</th>
+            <th>Normalized</th>
+            <th>Cache Age</th>
+          </tr>
+        </thead>
+        <tbody id="sourceRows"></tbody>
+      </table>
+      <div class="errors" id="sourceErrors" style="display:none"></div>
+    </div>
+
+    <div class="section links">
+      <a href="/api/v1/live/earth-view" target="_blank">Earth View</a>
+      <a href="/api/v1/live/platform-status" target="_blank">Platform Status JSON</a>
+      <a href="/api/v1/live/aggregate?limit_per_source=20&include_errors=true" target="_blank">Live Aggregate JSON</a>
+      <a href="/api/v1/live/ontology-status?limit_events=10" target="_blank">Ontology Status JSON</a>
+    </div>
+  </div>
+
+  <script>
+    function text(v) { return v === null || v === undefined || v === '' ? '-' : String(v); }
+
+    function renderServices(services) {
+      const host = document.getElementById('serviceCards');
+      host.innerHTML = '';
+      Object.entries(services || {}).forEach(([name, service]) => {
+        const status = service.status || 'unknown';
+        const metrics = service.metrics || {};
+        const connection = service.connection || {};
+        const ui = service.ui || {};
+
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const metricRows = Object.entries(metrics).map(([k, v]) => {
+          const value = Array.isArray(v) ? v.join(', ') : v;
+          return `<div class="row"><span>${k}</span><span>${text(value)}</span></div>`;
+        }).join('');
+
+        const connRows = Object.entries(connection).map(([k, v]) => {
+          return `<div class="row"><span>${k}</span><span>${text(v)}</span></div>`;
+        }).join('');
+
+        const uiLink = ui.url ? `<a href="${ui.url}" target="_blank">${text(ui.label || 'Open UI')}</a>` : `<span class="muted">${text(ui.label || 'UI client')}</span>`;
+
+        card.innerHTML = `
+          <div class="title">
+            <span>${name}</span>
+            <span class="${status === 'ok' ? 'ok' : 'error'}">${status}</span>
+          </div>
+          ${metricRows}
+          ${connRows}
+          <div class="links" style="margin-top: 10px;">${uiLink}</div>
+        `;
+        host.appendChild(card);
+      });
+    }
+
+    function renderSources(liveSources) {
+      const bySource = liveSources?.by_source || {};
+      const rows = document.getElementById('sourceRows');
+      rows.innerHTML = '';
+
+      Object.entries(bySource).forEach(([name, row]) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${name}</td>
+          <td class="${row.status === 'ok' ? 'ok' : 'error'}">${text(row.status)}</td>
+          <td>${text(row.mapped_points)}</td>
+          <td>${text(row.normalized_count)}</td>
+          <td>${text(row.cache_age_sec)}</td>
+        `;
+        rows.appendChild(tr);
+      });
+
+      document.getElementById('totalPoints').textContent = text(liveSources?.total_points || 0);
+
+      const errs = liveSources?.errors || [];
+      const box = document.getElementById('sourceErrors');
+      if (errs.length) {
+        box.style.display = 'block';
+        box.innerHTML = errs.map(e => `• ${e.source}: ${e.error}`).join('<br/>');
+      } else {
+        box.style.display = 'none';
+        box.innerHTML = '';
+      }
+    }
+
+    function renderEvolution(metrics) {
+      const host = document.getElementById('evolutionCards');
+      host.innerHTML = '';
+
+      const cards = [
+        { label: 'Total changes', value: metrics?.total_changes || 0 },
+        { label: 'Auto changes', value: metrics?.auto_changes || 0 },
+        { label: 'Manual changes', value: metrics?.manual_changes || 0 },
+        { label: 'Rolled back', value: metrics?.rolled_back_changes || 0 },
+        { label: 'Auto changes (24h)', value: metrics?.auto_changes_24h || 0 },
+        { label: 'Manual changes (24h)', value: metrics?.manual_changes_24h || 0 },
+      ];
+
+      cards.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="title"><span>${item.label}</span><span>${text(item.value)}</span></div>
+        `;
+        host.appendChild(card);
+      });
+
+      const recent = metrics?.recent_auto_changes || [];
+      const recentBox = document.getElementById('autoRecent');
+      if (!recent.length) {
+        recentBox.innerHTML = 'No automatic changes yet.';
+      } else {
+        recentBox.innerHTML = recent.slice(0, 8).map((ev) => {
+          return `• ${text(ev.timestamp)} — <b>${text(ev.event_type)}</b> (${text(ev.severity)})`; 
+        }).join('<br/>');
+      }
+    }
+
+    async function refresh() {
+      try {
+        const res = await fetch('/api/v1/live/platform-status', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+        renderServices(data.services || {});
+        renderEvolution(data.ontology_evolution || {});
+        renderSources(data.live_sources || {});
+      } catch (e) {
+        document.getElementById('lastUpdate').textContent = `error: ${e}`;
+      }
+    }
+
+    refresh();
+    setInterval(refresh, 10000);
+  </script>
+</body>
+</html>

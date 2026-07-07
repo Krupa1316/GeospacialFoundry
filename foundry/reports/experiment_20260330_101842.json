@@ -1,0 +1,76 @@
+{
+  "generated_utc": "2026-03-30T10:18:42.836484+00:00",
+  "completed_utc": "2026-03-30T10:31:44.068824+00:00",
+  "duration_seconds": 781.2,
+  "passed": 11,
+  "failed": 0,
+  "skipped": 0,
+  "steps": [
+    {
+      "step": "1. Health Check",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 8
+    },
+    {
+      "step": "2. Seed Ontology (Stage 1)",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 16
+    },
+    {
+      "step": "3. Stage 2 Gates",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 119
+    },
+    {
+      "step": "4. Stage 3 Gates",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 91
+    },
+    {
+      "step": "5. Stage 7: Hypertable Setup",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 8
+    },
+    {
+      "step": "6. Stage 7: Geo Ingestion",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 105
+    },
+    {
+      "step": "7. Stage 8: API Smoke",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 6
+    },
+    {
+      "step": "8. Track C: Calibration",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 21
+    },
+    {
+      "step": "9. G18: Calibration Stability",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 13
+    },
+    {
+      "step": "10. Track C: Ablation (G17)",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 33
+    },
+    {
+      "step": "11. Track D: Drift Scenarios",
+      "status": "pass",
+      "exit_code": 0,
+      "output_lines": 46
+    }
+  ]
+}

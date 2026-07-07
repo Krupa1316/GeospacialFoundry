@@ -1,0 +1,214 @@
+[
+  {
+    "name": "clean_aircraft_extension",
+    "description": "Complete ADS-B record matching Aircraft class \u2014 expect EXTEND_EXISTING",
+    "fields": [
+      "icao24",
+      "callsign",
+      "latitude",
+      "longitude",
+      "altitude",
+      "velocity",
+      "on_ground"
+    ],
+    "decision": "extend_existing",
+    "target_class": "Aircraft",
+    "drift_type": "none",
+    "type_conflict": false,
+    "n": 25,
+    "confidence": 0.93
+  },
+  {
+    "name": "clean_vessel_extension",
+    "description": "Complete AIS record matching Vessel class \u2014 expect EXTEND_EXISTING",
+    "fields": [
+      "mmsi",
+      "ship_name",
+      "latitude",
+      "longitude",
+      "speed",
+      "flag",
+      "vessel_type"
+    ],
+    "decision": "extend_existing",
+    "target_class": "Vessel",
+    "drift_type": "none",
+    "type_conflict": false,
+    "n": 25,
+    "confidence": 0.91
+  },
+  {
+    "name": "novel_weather_station",
+    "description": "Weather station data with no match in ontology \u2014 expect CREATE_NEW",
+    "fields": [
+      "station_id",
+      "temperature_c",
+      "humidity_pct",
+      "wind_speed_kn",
+      "pressure_hpa"
+    ],
+    "decision": "create_new",
+    "target_class": null,
+    "drift_type": "new_source_domain",
+    "type_conflict": false,
+    "n": 20,
+    "confidence": 0.85
+  },
+  {
+    "name": "novel_satellite_orbital",
+    "description": "Satellite orbital elements \u2014 domain not in ontology \u2014 expect CREATE_NEW",
+    "fields": [
+      "norad_id",
+      "sat_name",
+      "inclination",
+      "period_min",
+      "eccentricity"
+    ],
+    "decision": "create_new",
+    "target_class": null,
+    "drift_type": "new_source_domain",
+    "type_conflict": false,
+    "n": 15,
+    "confidence": 0.87
+  },
+  {
+    "name": "ambiguous_moving_object",
+    "description": "Minimal spatial+speed fields matching multiple classes \u2014 expect QUARANTINE",
+    "fields": [
+      "latitude",
+      "longitude",
+      "speed"
+    ],
+    "decision": "quarantine",
+    "target_class": null,
+    "drift_type": "insufficient_discrimination",
+    "type_conflict": false,
+    "n": 15,
+    "confidence": 0.61
+  },
+  {
+    "name": "aircraft_type_conflict",
+    "description": "ADS-B record with float\u2192string type conflict \u2014 expect QUARANTINE",
+    "fields": [
+      "icao24",
+      "callsign",
+      "latitude",
+      "longitude",
+      "altitude",
+      "velocity"
+    ],
+    "decision": "quarantine",
+    "target_class": null,
+    "drift_type": "type_conflict",
+    "type_conflict": true,
+    "n": 15,
+    "confidence": 0.72
+  },
+  {
+    "name": "vessel_type_conflict",
+    "description": "AIS record with numeric fields observed as strings \u2014 expect QUARANTINE",
+    "fields": [
+      "mmsi",
+      "ship_name",
+      "latitude",
+      "longitude",
+      "speed",
+      "draft"
+    ],
+    "decision": "quarantine",
+    "target_class": null,
+    "drift_type": "type_conflict",
+    "type_conflict": true,
+    "n": 10,
+    "confidence": 0.7
+  },
+  {
+    "name": "drone_delivery_novel",
+    "description": "Drone delivery telemetry \u2014 no domain match \u2014 expect CREATE_NEW",
+    "fields": [
+      "drone_id",
+      "latitude",
+      "longitude",
+      "altitude",
+      "battery_pct",
+      "payload_kg"
+    ],
+    "decision": "create_new",
+    "target_class": null,
+    "drift_type": "new_source_domain",
+    "type_conflict": false,
+    "n": 15,
+    "confidence": 0.88
+  },
+  {
+    "name": "aircraft_partial_overlap",
+    "description": "Aircraft with heading/squawk only (partial) \u2014 QUARANTINE due to low score",
+    "fields": [
+      "heading",
+      "squawk",
+      "latitude",
+      "longitude"
+    ],
+    "decision": "quarantine",
+    "target_class": null,
+    "drift_type": "partial_overlap",
+    "type_conflict": false,
+    "n": 10,
+    "confidence": 0.66
+  },
+  {
+    "name": "seismic_event_novel",
+    "description": "Seismic event from USGS \u2014 no direct match \u2014 expect CREATE_NEW",
+    "fields": [
+      "event_id",
+      "event_time",
+      "magnitude",
+      "depth_km",
+      "latitude",
+      "longitude",
+      "place"
+    ],
+    "decision": "create_new",
+    "target_class": null,
+    "drift_type": "new_source_domain",
+    "type_conflict": false,
+    "n": 15,
+    "confidence": 0.89
+  },
+  {
+    "name": "vessel_near_merge",
+    "description": "Vessel record with all fields + extra region \u2014 high overlap, possible MERGE",
+    "fields": [
+      "mmsi",
+      "ship_name",
+      "latitude",
+      "longitude",
+      "speed",
+      "course",
+      "draft",
+      "flag",
+      "vessel_type",
+      "region"
+    ],
+    "decision": "extend_existing",
+    "target_class": "Vessel",
+    "drift_type": "schema_extension",
+    "type_conflict": false,
+    "n": 15,
+    "confidence": 0.94
+  },
+  {
+    "name": "low_confidence_noise",
+    "description": "Low-confidence fingerprints, sparse fields \u2014 expect QUARANTINE",
+    "fields": [
+      "latitude",
+      "longitude"
+    ],
+    "decision": "quarantine",
+    "target_class": null,
+    "drift_type": "noisy_low_confidence",
+    "type_conflict": false,
+    "n": 10,
+    "confidence": 0.45
+  }
+]

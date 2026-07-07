@@ -1,0 +1,60 @@
+{
+  "generated_utc": "2026-03-26T17:50:38.868176+00:00",
+  "all_clean": true,
+  "results": [
+    {
+      "scenario": "clean",
+      "records": 5,
+      "total_fields": 70,
+      "written_properties": 0,
+      "conflicts": 0,
+      "rescued": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "field_rename",
+      "records": 5,
+      "total_fields": 70,
+      "written_properties": 0,
+      "conflicts": 0,
+      "rescued": 50,
+      "errors": 0
+    },
+    {
+      "scenario": "type_drift",
+      "records": 5,
+      "total_fields": 70,
+      "written_properties": 0,
+      "conflicts": 35,
+      "rescued": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "null_flood",
+      "records": 5,
+      "total_fields": 70,
+      "written_properties": 0,
+      "conflicts": 0,
+      "rescued": 0,
+      "errors": 0
+    },
+    {
+      "scenario": "field_injection",
+      "records": 5,
+      "total_fields": 110,
+      "written_properties": 0,
+      "conflicts": 0,
+      "rescued": 40,
+      "errors": 0
+    },
+    {
+      "scenario": "schema_shift",
+      "records": 5,
+      "total_fields": 75,
+      "written_properties": 0,
+      "conflicts": 6,
+      "rescued": 22,
+      "errors": 0
+    }
+  ]
+}

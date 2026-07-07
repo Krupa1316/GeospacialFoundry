@@ -1,0 +1,51 @@
+{
+  "generated_utc": "2026-03-30T10:16:10.383828+00:00",
+  "profile_path": "C:\\Users\\Saridena\\Downloads\\ontology\\foundry\\scripts\\..\\reports\\calibration_profile_20260330_101456.json",
+  "best_accuracy": 0.7143,
+  "top3_spread": 0.0,
+  "heldout": {
+    "accuracy": 0.75,
+    "correct": 3,
+    "total": 4,
+    "results": [
+      {
+        "scenario": "heldout_vessel_rename",
+        "expected": "extend_existing",
+        "got": "quarantine",
+        "target_class": "Vessel",
+        "score": 0.3189,
+        "correct": false
+      },
+      {
+        "scenario": "heldout_weather_buoy",
+        "expected": "create_new",
+        "got": "create_new",
+        "target_class": "Aircraft",
+        "score": 0.2024,
+        "correct": true
+      },
+      {
+        "scenario": "heldout_event_bulletin",
+        "expected": "extend_existing",
+        "got": "extend_existing",
+        "target_class": "Event",
+        "score": 0.7753,
+        "correct": true
+      },
+      {
+        "scenario": "heldout_sparse_motion",
+        "expected": "quarantine",
+        "got": "quarantine",
+        "target_class": "Location",
+        "score": 0.5386,
+        "correct": true
+      }
+    ]
+  },
+  "checks": {
+    "best_accuracy_ok": true,
+    "top3_spread_ok": true,
+    "heldout_accuracy_ok": true
+  },
+  "g18_pass": true
+}

@@ -1,0 +1,62 @@
+{
+  "generated_utc": "2026-03-26T12:28:40.884328+00:00",
+  "completed_utc": "2026-03-26T12:35:41.227512+00:00",
+  "duration_seconds": 420.3,
+  "passed": 0,
+  "failed": 8,
+  "skipped": 1,
+  "steps": [
+    {
+      "step": "1. Health Check",
+      "status": "fail",
+      "exit_code": 1,
+      "output_lines": 1
+    },
+    {
+      "step": "2. Seed Ontology (Stage 1)",
+      "status": "fail",
+      "exit_code": 1,
+      "output_lines": 1
+    },
+    {
+      "step": "3. Stage 2 Gates",
+      "status": "fail",
+      "exit_code": 1,
+      "output_lines": 8
+    },
+    {
+      "step": "4. Stage 3 Gates",
+      "status": "fail",
+      "exit_code": 1,
+      "output_lines": 2
+    },
+    {
+      "step": "5. Stage 7: Hypertable Setup",
+      "status": "fail",
+      "exit_code": 1,
+      "output_lines": 1
+    },
+    {
+      "step": "6. Stage 7: Geo Ingestion",
+      "status": "fail",
+      "exit_code": 1,
+      "output_lines": 3
+    },
+    {
+      "step": "7. Track C: Calibration",
+      "status": "timeout"
+    },
+    {
+      "step": "8. Track C: Ablation (G17)",
+      "status": "fail",
+      "exit_code": 1,
+      "output_lines": 3
+    },
+    {
+      "step": "9. Track D: Drift Scenarios",
+      "status": "fail",
+      "exit_code": 1,
+      "output_lines": 3
+    }
+  ]
+}

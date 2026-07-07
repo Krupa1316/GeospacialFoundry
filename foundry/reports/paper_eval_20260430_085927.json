@@ -1,0 +1,653 @@
+{
+  "generated_utc": "2026-04-30T08:59:27.439928+00:00",
+  "dataset_manifest": {
+    "version": "1.0.0",
+    "seed": 42,
+    "generated_utc": "2026-04-30T08:57:11.372475+00:00",
+    "total_events": 190,
+    "scenario_count": 12,
+    "decision_distribution": {
+      "extend_existing": 65,
+      "quarantine": 60,
+      "create_new": 65
+    },
+    "content_hash_sha256": "696d352731197e2b21091aedb2d59f79b6458435ce46e21b04576237e79cedc2"
+  },
+  "full_model_accuracy": 0.7632,
+  "provenance_audit": null,
+  "results": [
+    {
+      "config": "baseline_always_extend",
+      "label": "Baseline: Always Extend",
+      "accuracy": 0.3421,
+      "correct": 65,
+      "total": 190,
+      "avg_boundary_score": 0.545,
+      "decision_distribution": {
+        "extend_existing": 190
+      },
+      "correct_per_decision": {
+        "extend_existing": 65
+      },
+      "per_class_metrics": {
+        "create_new": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 65
+        },
+        "extend_existing": {
+          "precision": 0.342,
+          "recall": 1.0,
+          "f1": 0.51,
+          "support": 65
+        },
+        "quarantine": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 60
+        }
+      },
+      "error_count": 125,
+      "error_examples": [
+        {
+          "scenario": "vessel_type_conflict",
+          "expected": "quarantine",
+          "got": "extend_existing",
+          "score": 0.6667,
+          "drift_type": "type_conflict"
+        },
+        {
+          "scenario": "ambiguous_moving_object",
+          "expected": "quarantine",
+          "got": "extend_existing",
+          "score": 0.4,
+          "drift_type": "insufficient_discrimination"
+        },
+        {
+          "scenario": "aircraft_partial_overlap",
+          "expected": "quarantine",
+          "got": "extend_existing",
+          "score": 0.4444,
+          "drift_type": "partial_overlap"
+        },
+        {
+          "scenario": "novel_satellite_orbital",
+          "expected": "create_new",
+          "got": "extend_existing",
+          "score": 0.1333,
+          "drift_type": "new_source_domain"
+        },
+        {
+          "scenario": "aircraft_type_conflict",
+          "expected": "quarantine",
+          "got": "extend_existing",
+          "score": 0.6667,
+          "drift_type": "type_conflict"
+        }
+      ]
+    },
+    {
+      "config": "baseline_always_create",
+      "label": "Baseline: Always Create",
+      "accuracy": 0.3421,
+      "correct": 65,
+      "total": 190,
+      "avg_boundary_score": 0.545,
+      "decision_distribution": {
+        "create_new": 190
+      },
+      "correct_per_decision": {
+        "create_new": 65
+      },
+      "per_class_metrics": {
+        "create_new": {
+          "precision": 0.342,
+          "recall": 1.0,
+          "f1": 0.51,
+          "support": 65
+        },
+        "extend_existing": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 65
+        },
+        "quarantine": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 60
+        }
+      },
+      "error_count": 125,
+      "error_examples": [
+        {
+          "scenario": "clean_vessel_extension",
+          "expected": "extend_existing",
+          "got": "create_new",
+          "score": 0.7778,
+          "drift_type": "none"
+        },
+        {
+          "scenario": "clean_aircraft_extension",
+          "expected": "extend_existing",
+          "got": "create_new",
+          "score": 0.7778,
+          "drift_type": "none"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "create_new",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "create_new",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_type_conflict",
+          "expected": "quarantine",
+          "got": "create_new",
+          "score": 0.6667,
+          "drift_type": "type_conflict"
+        }
+      ]
+    },
+    {
+      "config": "structural_only",
+      "label": "Structural Only",
+      "accuracy": 0.8421,
+      "correct": 160,
+      "total": 190,
+      "avg_boundary_score": 0.5222,
+      "decision_distribution": {
+        "extend_existing": 65,
+        "merge_classes": 15,
+        "quarantine": 60,
+        "create_new": 50
+      },
+      "correct_per_decision": {
+        "extend_existing": 50,
+        "quarantine": 60,
+        "create_new": 50
+      },
+      "per_class_metrics": {
+        "create_new": {
+          "precision": 1.0,
+          "recall": 0.769,
+          "f1": 0.87,
+          "support": 65
+        },
+        "quarantine": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 60
+        },
+        "merge_classes": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "extend_existing": {
+          "precision": 0.769,
+          "recall": 0.769,
+          "f1": 0.769,
+          "support": 65
+        }
+      },
+      "error_count": 30,
+      "error_examples": [
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "seismic_event_novel",
+          "expected": "create_new",
+          "got": "extend_existing",
+          "score": 0.7143,
+          "drift_type": "new_source_domain"
+        }
+      ]
+    },
+    {
+      "config": "semantic_only",
+      "label": "Semantic Only",
+      "accuracy": 0.7632,
+      "correct": 145,
+      "total": 190,
+      "avg_boundary_score": 0.5792,
+      "decision_distribution": {
+        "extend_existing": 65,
+        "merge_classes": 15,
+        "quarantine": 75,
+        "create_new": 35
+      },
+      "correct_per_decision": {
+        "extend_existing": 50,
+        "quarantine": 60,
+        "create_new": 35
+      },
+      "per_class_metrics": {
+        "create_new": {
+          "precision": 1.0,
+          "recall": 0.538,
+          "f1": 0.7,
+          "support": 65
+        },
+        "quarantine": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.889,
+          "support": 60
+        },
+        "merge_classes": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "extend_existing": {
+          "precision": 0.769,
+          "recall": 0.769,
+          "f1": 0.769,
+          "support": 65
+        }
+      },
+      "error_count": 45,
+      "error_examples": [
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "seismic_event_novel",
+          "expected": "create_new",
+          "got": "extend_existing",
+          "score": 0.7143,
+          "drift_type": "new_source_domain"
+        }
+      ]
+    },
+    {
+      "config": "no_quarantine",
+      "label": "No Quarantine",
+      "accuracy": 0.5263,
+      "correct": 100,
+      "total": 190,
+      "avg_boundary_score": 0.545,
+      "decision_distribution": {
+        "extend_existing": 65,
+        "merge_classes": 15,
+        "create_new": 110
+      },
+      "correct_per_decision": {
+        "extend_existing": 50,
+        "create_new": 50
+      },
+      "per_class_metrics": {
+        "create_new": {
+          "precision": 0.455,
+          "recall": 0.769,
+          "f1": 0.571,
+          "support": 65
+        },
+        "quarantine": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 60
+        },
+        "merge_classes": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "extend_existing": {
+          "precision": 0.769,
+          "recall": 0.769,
+          "f1": 0.769,
+          "support": 65
+        }
+      },
+      "error_count": 90,
+      "error_examples": [
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_type_conflict",
+          "expected": "quarantine",
+          "got": "create_new",
+          "score": 0.6667,
+          "drift_type": "type_conflict"
+        },
+        {
+          "scenario": "ambiguous_moving_object",
+          "expected": "quarantine",
+          "got": "create_new",
+          "score": 0.4,
+          "drift_type": "insufficient_discrimination"
+        },
+        {
+          "scenario": "aircraft_partial_overlap",
+          "expected": "quarantine",
+          "got": "create_new",
+          "score": 0.4444,
+          "drift_type": "partial_overlap"
+        }
+      ]
+    },
+    {
+      "config": "aggressive_extend",
+      "label": "Aggressive Extend",
+      "accuracy": 0.6316,
+      "correct": 120,
+      "total": 190,
+      "avg_boundary_score": 0.545,
+      "decision_distribution": {
+        "extend_existing": 90,
+        "merge_classes": 15,
+        "quarantine": 50,
+        "create_new": 35
+      },
+      "correct_per_decision": {
+        "extend_existing": 50,
+        "quarantine": 35,
+        "create_new": 35
+      },
+      "per_class_metrics": {
+        "create_new": {
+          "precision": 1.0,
+          "recall": 0.538,
+          "f1": 0.7,
+          "support": 65
+        },
+        "quarantine": {
+          "precision": 0.7,
+          "recall": 0.583,
+          "f1": 0.636,
+          "support": 60
+        },
+        "merge_classes": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "extend_existing": {
+          "precision": 0.556,
+          "recall": 0.769,
+          "f1": 0.645,
+          "support": 65
+        }
+      },
+      "error_count": 70,
+      "error_examples": [
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_type_conflict",
+          "expected": "quarantine",
+          "got": "extend_existing",
+          "score": 0.6667,
+          "drift_type": "type_conflict"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        }
+      ]
+    },
+    {
+      "config": "conservative",
+      "label": "Conservative",
+      "accuracy": 0.5789,
+      "correct": 110,
+      "total": 190,
+      "avg_boundary_score": 0.545,
+      "decision_distribution": {
+        "quarantine": 140,
+        "extend_existing": 15,
+        "create_new": 35
+      },
+      "correct_per_decision": {
+        "extend_existing": 15,
+        "quarantine": 60,
+        "create_new": 35
+      },
+      "per_class_metrics": {
+        "create_new": {
+          "precision": 1.0,
+          "recall": 0.538,
+          "f1": 0.7,
+          "support": 65
+        },
+        "quarantine": {
+          "precision": 0.429,
+          "recall": 1.0,
+          "f1": 0.6,
+          "support": 60
+        },
+        "extend_existing": {
+          "precision": 1.0,
+          "recall": 0.231,
+          "f1": 0.375,
+          "support": 65
+        }
+      },
+      "error_count": 80,
+      "error_examples": [
+        {
+          "scenario": "clean_vessel_extension",
+          "expected": "extend_existing",
+          "got": "quarantine",
+          "score": 0.7778,
+          "drift_type": "none"
+        },
+        {
+          "scenario": "clean_aircraft_extension",
+          "expected": "extend_existing",
+          "got": "quarantine",
+          "score": 0.7778,
+          "drift_type": "none"
+        },
+        {
+          "scenario": "clean_aircraft_extension",
+          "expected": "extend_existing",
+          "got": "quarantine",
+          "score": 0.7778,
+          "drift_type": "none"
+        },
+        {
+          "scenario": "seismic_event_novel",
+          "expected": "create_new",
+          "got": "quarantine",
+          "score": 0.7143,
+          "drift_type": "new_source_domain"
+        },
+        {
+          "scenario": "drone_delivery_novel",
+          "expected": "create_new",
+          "got": "quarantine",
+          "score": 0.4,
+          "drift_type": "new_source_domain"
+        }
+      ]
+    },
+    {
+      "config": "full_model",
+      "label": "Full Model (Ours)",
+      "accuracy": 0.7632,
+      "correct": 145,
+      "total": 190,
+      "avg_boundary_score": 0.545,
+      "decision_distribution": {
+        "extend_existing": 65,
+        "merge_classes": 15,
+        "quarantine": 75,
+        "create_new": 35
+      },
+      "correct_per_decision": {
+        "extend_existing": 50,
+        "quarantine": 60,
+        "create_new": 35
+      },
+      "per_class_metrics": {
+        "create_new": {
+          "precision": 1.0,
+          "recall": 0.538,
+          "f1": 0.7,
+          "support": 65
+        },
+        "quarantine": {
+          "precision": 0.8,
+          "recall": 1.0,
+          "f1": 0.889,
+          "support": 60
+        },
+        "merge_classes": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "extend_existing": {
+          "precision": 0.769,
+          "recall": 0.769,
+          "f1": 0.769,
+          "support": 65
+        }
+      },
+      "error_count": 45,
+      "error_examples": [
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "vessel_near_merge",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "score": 0.9,
+          "drift_type": "schema_extension"
+        },
+        {
+          "scenario": "seismic_event_novel",
+          "expected": "create_new",
+          "got": "extend_existing",
+          "score": 0.7143,
+          "drift_type": "new_source_domain"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,468 @@
+{
+  "generated_utc": "2026-03-26T18:28:22.224524+00:00",
+  "g17_pass": true,
+  "results": [
+    {
+      "config": "full_model",
+      "description": "Full model: structural + semantic + all thresholds",
+      "accuracy": 0.5714,
+      "correct": 4,
+      "total": 7,
+      "decision_distribution": {
+        "extend_existing": 1,
+        "create_new": 2,
+        "quarantine": 2,
+        "merge_classes": 2
+      },
+      "correct_per_decision": {
+        "extend_existing": 1,
+        "create_new": 2,
+        "quarantine": 1,
+        "merge_classes": 0
+      },
+      "details": [
+        {
+          "scenario": "ais_standard_vessel",
+          "expected": "extend_existing",
+          "got": "quarantine",
+          "target": "Vessel",
+          "score": 0.5415,
+          "correct": false
+        },
+        {
+          "scenario": "adsb_standard_aircraft",
+          "expected": "extend_existing",
+          "got": "extend_existing",
+          "target": "Aircraft",
+          "score": 0.7736,
+          "correct": true
+        },
+        {
+          "scenario": "weather_station",
+          "expected": "create_new",
+          "got": "create_new",
+          "target": "Aircraft",
+          "score": 0.1611,
+          "correct": true
+        },
+        {
+          "scenario": "ambiguous_moving_object",
+          "expected": "quarantine",
+          "got": "quarantine",
+          "target": "Location",
+          "score": 0.4667,
+          "correct": true
+        },
+        {
+          "scenario": "poi_location",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Location",
+          "score": 0.9506,
+          "correct": false
+        },
+        {
+          "scenario": "incident_event",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Event",
+          "score": 0.9274,
+          "correct": false
+        },
+        {
+          "scenario": "satellite_telemetry",
+          "expected": "create_new",
+          "got": "create_new",
+          "target": "Aircraft",
+          "score": 0.1682,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "config": "structural_only",
+      "description": "Structural overlap only \u2014 no semantic embeddings",
+      "accuracy": 0.4286,
+      "correct": 3,
+      "total": 7,
+      "decision_distribution": {
+        "extend_existing": 0,
+        "create_new": 2,
+        "quarantine": 2,
+        "merge_classes": 3
+      },
+      "correct_per_decision": {
+        "extend_existing": 0,
+        "create_new": 2,
+        "quarantine": 1,
+        "merge_classes": 0
+      },
+      "details": [
+        {
+          "scenario": "ais_standard_vessel",
+          "expected": "extend_existing",
+          "got": "quarantine",
+          "target": "Vessel",
+          "score": 0.5,
+          "correct": false
+        },
+        {
+          "scenario": "adsb_standard_aircraft",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Aircraft",
+          "score": 0.875,
+          "correct": false
+        },
+        {
+          "scenario": "weather_station",
+          "expected": "create_new",
+          "got": "create_new",
+          "target": null,
+          "score": 0.0,
+          "correct": true
+        },
+        {
+          "scenario": "ambiguous_moving_object",
+          "expected": "quarantine",
+          "got": "quarantine",
+          "target": "Location",
+          "score": 0.5,
+          "correct": true
+        },
+        {
+          "scenario": "poi_location",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Location",
+          "score": 1.0,
+          "correct": false
+        },
+        {
+          "scenario": "incident_event",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Event",
+          "score": 1.0,
+          "correct": false
+        },
+        {
+          "scenario": "satellite_telemetry",
+          "expected": "create_new",
+          "got": "create_new",
+          "target": null,
+          "score": 0.0,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "config": "semantic_only",
+      "description": "Semantic overlap only \u2014 no structural field matching",
+      "accuracy": 0.2857,
+      "correct": 2,
+      "total": 7,
+      "decision_distribution": {
+        "extend_existing": 1,
+        "create_new": 0,
+        "quarantine": 5,
+        "merge_classes": 1
+      },
+      "correct_per_decision": {
+        "extend_existing": 1,
+        "create_new": 0,
+        "quarantine": 1,
+        "merge_classes": 0
+      },
+      "details": [
+        {
+          "scenario": "ais_standard_vessel",
+          "expected": "extend_existing",
+          "got": "quarantine",
+          "target": "Vessel",
+          "score": 0.6038,
+          "correct": false
+        },
+        {
+          "scenario": "adsb_standard_aircraft",
+          "expected": "extend_existing",
+          "got": "quarantine",
+          "target": "Aircraft",
+          "score": 0.6214,
+          "correct": false
+        },
+        {
+          "scenario": "weather_station",
+          "expected": "create_new",
+          "got": "quarantine",
+          "target": "Aircraft",
+          "score": 0.4028,
+          "correct": false
+        },
+        {
+          "scenario": "ambiguous_moving_object",
+          "expected": "quarantine",
+          "got": "quarantine",
+          "target": "Aircraft",
+          "score": 0.6083,
+          "correct": true
+        },
+        {
+          "scenario": "poi_location",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Location",
+          "score": 0.8765,
+          "correct": false
+        },
+        {
+          "scenario": "incident_event",
+          "expected": "extend_existing",
+          "got": "extend_existing",
+          "target": "Event",
+          "score": 0.8185,
+          "correct": true
+        },
+        {
+          "scenario": "satellite_telemetry",
+          "expected": "create_new",
+          "got": "quarantine",
+          "target": "Aircraft",
+          "score": 0.4204,
+          "correct": false
+        }
+      ]
+    },
+    {
+      "config": "no_quarantine",
+      "description": "Quarantine disabled \u2014 ambiguous decisions forced to create_new",
+      "accuracy": 0.4286,
+      "correct": 3,
+      "total": 7,
+      "decision_distribution": {
+        "extend_existing": 1,
+        "create_new": 4,
+        "quarantine": 0,
+        "merge_classes": 2
+      },
+      "correct_per_decision": {
+        "extend_existing": 1,
+        "create_new": 2,
+        "quarantine": 0,
+        "merge_classes": 0
+      },
+      "details": [
+        {
+          "scenario": "ais_standard_vessel",
+          "expected": "extend_existing",
+          "got": "create_new",
+          "target": "Vessel",
+          "score": 0.5415,
+          "correct": false
+        },
+        {
+          "scenario": "adsb_standard_aircraft",
+          "expected": "extend_existing",
+          "got": "extend_existing",
+          "target": "Aircraft",
+          "score": 0.7736,
+          "correct": true
+        },
+        {
+          "scenario": "weather_station",
+          "expected": "create_new",
+          "got": "create_new",
+          "target": "Aircraft",
+          "score": 0.1611,
+          "correct": true
+        },
+        {
+          "scenario": "ambiguous_moving_object",
+          "expected": "quarantine",
+          "got": "create_new",
+          "target": "Location",
+          "score": 0.4667,
+          "correct": false
+        },
+        {
+          "scenario": "poi_location",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Location",
+          "score": 0.9506,
+          "correct": false
+        },
+        {
+          "scenario": "incident_event",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Event",
+          "score": 0.9274,
+          "correct": false
+        },
+        {
+          "scenario": "satellite_telemetry",
+          "expected": "create_new",
+          "got": "create_new",
+          "target": "Aircraft",
+          "score": 0.1682,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "config": "aggressive_extend",
+      "description": "Lower extend threshold \u2014 more aggressive class extension",
+      "accuracy": 0.5714,
+      "correct": 4,
+      "total": 7,
+      "decision_distribution": {
+        "extend_existing": 3,
+        "create_new": 2,
+        "quarantine": 0,
+        "merge_classes": 2
+      },
+      "correct_per_decision": {
+        "extend_existing": 2,
+        "create_new": 2,
+        "quarantine": 0,
+        "merge_classes": 0
+      },
+      "details": [
+        {
+          "scenario": "ais_standard_vessel",
+          "expected": "extend_existing",
+          "got": "extend_existing",
+          "target": "Vessel",
+          "score": 0.5415,
+          "correct": true
+        },
+        {
+          "scenario": "adsb_standard_aircraft",
+          "expected": "extend_existing",
+          "got": "extend_existing",
+          "target": "Aircraft",
+          "score": 0.7736,
+          "correct": true
+        },
+        {
+          "scenario": "weather_station",
+          "expected": "create_new",
+          "got": "create_new",
+          "target": "Aircraft",
+          "score": 0.1611,
+          "correct": true
+        },
+        {
+          "scenario": "ambiguous_moving_object",
+          "expected": "quarantine",
+          "got": "extend_existing",
+          "target": "Location",
+          "score": 0.4667,
+          "correct": false
+        },
+        {
+          "scenario": "poi_location",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Location",
+          "score": 0.9506,
+          "correct": false
+        },
+        {
+          "scenario": "incident_event",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Event",
+          "score": 0.9274,
+          "correct": false
+        },
+        {
+          "scenario": "satellite_telemetry",
+          "expected": "create_new",
+          "got": "create_new",
+          "target": "Aircraft",
+          "score": 0.1682,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "config": "conservative",
+      "description": "Higher thresholds \u2014 very conservative decisions",
+      "accuracy": 0.2857,
+      "correct": 2,
+      "total": 7,
+      "decision_distribution": {
+        "extend_existing": 1,
+        "create_new": 0,
+        "quarantine": 5,
+        "merge_classes": 1
+      },
+      "correct_per_decision": {
+        "extend_existing": 1,
+        "create_new": 0,
+        "quarantine": 1,
+        "merge_classes": 0
+      },
+      "details": [
+        {
+          "scenario": "ais_standard_vessel",
+          "expected": "extend_existing",
+          "got": "quarantine",
+          "target": "Vessel",
+          "score": 0.5415,
+          "correct": false
+        },
+        {
+          "scenario": "adsb_standard_aircraft",
+          "expected": "extend_existing",
+          "got": "quarantine",
+          "target": "Aircraft",
+          "score": 0.7736,
+          "correct": false
+        },
+        {
+          "scenario": "weather_station",
+          "expected": "create_new",
+          "got": "quarantine",
+          "target": "Aircraft",
+          "score": 0.1611,
+          "correct": false
+        },
+        {
+          "scenario": "ambiguous_moving_object",
+          "expected": "quarantine",
+          "got": "quarantine",
+          "target": "Location",
+          "score": 0.4667,
+          "correct": true
+        },
+        {
+          "scenario": "poi_location",
+          "expected": "extend_existing",
+          "got": "merge_classes",
+          "target": "Location",
+          "score": 0.9506,
+          "correct": false
+        },
+        {
+          "scenario": "incident_event",
+          "expected": "extend_existing",
+          "got": "extend_existing",
+          "target": "Event",
+          "score": 0.9274,
+          "correct": true
+        },
+        {
+          "scenario": "satellite_telemetry",
+          "expected": "create_new",
+          "got": "quarantine",
+          "target": "Aircraft",
+          "score": 0.1682,
+          "correct": false
+        }
+      ]
+    }
+  ]
+}
